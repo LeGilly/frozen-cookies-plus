@@ -62,7 +62,6 @@ purchases) and [`TODO.md`](TODO.md) (where work stands and what comes next).
 | `docs/UPSTREAM_README.md` | erbkaiser's README: what every upstream FC option does |
 | `docs/GAME_NOTES.md` | Game and FC mechanics verified in the code |
 | `docs/BENCHMARK.md` | How the benchmark works, results so far, what it should answer next |
-| `docs/HUB_BRIEF.md` | What to say about FC+ on the hub (legilly.com) |
 | `TODO.md` | Where work stands and the next steps |
 
 ## Rules for the code
