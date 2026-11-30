@@ -1,35 +1,23 @@
 # Maintaining Frozen Cookies Plus
 
-> **Start with the hub's `MAINTAINING.md`** (repo `LeGilly.github.io`, or
-> https://github.com/LeGilly/LeGilly.github.io/blob/main/MAINTAINING.md): how the owner works, versions and
-> releases, and how tests run. This file only covers what's specific to Frozen Cookies Plus.
->
-> Unlike the other projects this is **not a website**: it's a local mod for Cookie Clicker on Steam, so the
-> legilly.com site rules (content security policy, shared bar and themes, GitHub Pages) don't apply.
+> **Start with the hub's [`MAINTAINING.md`](https://github.com/LeGilly/LeGilly.github.io/blob/main/MAINTAINING.md)**
+> (repo `LeGilly.github.io`), including its "Game mods" section. This file only covers what's specific to
+> Frozen Cookies Plus.
 
 Also read: [`docs/GAME_NOTES.md`](docs/GAME_NOTES.md) (game and FC mechanics verified in the code, with
-the surprises found so far) and [`TODO.md`](TODO.md) (where work stands and what comes next).
-[`docs/HUB_BRIEF.md`](docs/HUB_BRIEF.md) describes the project for its listing on the hub.
+the surprises found so far), [`docs/BENCHMARK.md`](docs/BENCHMARK.md) (before changing how FC chooses
+purchases) and [`TODO.md`](TODO.md) (where work stands and what comes next).
 
 ## How the owner works on FC+
 
-- **Local only, not on the Steam Workshop.** The owner plays with it on Steam and reports what he sees,
-  usually with a screenshot of the infobox, the store or a tooltip. Read the screenshot carefully before
-  answering: most reports are "does this look right?", and the answer can be a bug nobody asked about.
-- **Folder:** his local clone under `Documents\GitHub\frozen-cookies-plus` (he gives the full path in the discussion). He commits and pushes himself with
-  GitHub Desktop; never commit or push for him. Write the changed files into that folder, then **read them
-  back and diff** against what you meant to write (an earlier session wrote stale copies when reusing the
-  same staging path; use a fresh output folder per batch).
-- **Every change he will commit is a new version:** bump `version` in `frozen_cookies.js`, add a
-  `CHANGELOG.md` entry (a test checks they match), update `README.md` when an option or behaviour changes,
-  run the whole suite, then give him a one-line commit summary (`1.12.5: …`). He says "committed" or
-  "pushed"; once a version is pushed, further changes go into the next version, not into it. If he hasn't
-  committed yet, follow-up fixes can go into the same version.
-- **Questions first, then changes:** he often asks "why does it do X?" or "is it worth it?" before deciding.
-  Answer from the game code (`.game/main.js` and the minigame files), not from memory: several of his
-  assumptions and several of ours turned out wrong (see GAME_NOTES.md). Say what you checked. For bigger
-  or debatable changes, explain the options with numbers and wait for his go; for clear bugs, fix them.
-  "Plan mode only" means: no code.
+- He plays with it on Steam and reports what he sees, usually with a screenshot of the infobox, the store or
+  a tooltip. Read the screenshot carefully before answering: most reports are "does this look right?", and
+  the answer can be a bug nobody asked about.
+- He often asks "why does it do X?" or "is it worth it?" before deciding. Answer from the game code
+  (`.game/main.js` and the minigame files): several of his assumptions and several of ours turned out wrong
+  (see GAME_NOTES.md).
+- When an option or behaviour changes, update `README.md` too, and run the whole suite before giving the
+  commit summary.
 - **His preferences for the bot's behaviour** (consistent over many sessions):
   - Replicate the in-game rules even where the code would allow more (e.g. only level a building you own).
   - Patience beats waste for rare resources: wait for the right sugar lump target, let a nearly finished
@@ -41,8 +29,6 @@ the surprises found so far) and [`TODO.md`](TODO.md) (where work stands and what
     collapsible sections.
   - Options are switched on by **Apply recommended options** (a button, not a toggle); new options default
     to off and Recommended turns them on.
-- **Long-running work** (benchmarks) needs an estimate before starting; he may stop it ("stop here").
-- He sometimes writes a quick note for later: put it in `TODO.md` (in his folder) so the next session sees it.
 
 ## Layout
 
@@ -54,7 +40,7 @@ the surprises found so far) and [`TODO.md`](TODO.md) (where work stands and what
 | `src/fcp_achievements.js` | Achievement Hunter (wrinkler poking every 700 ms, protected from FC's popping; popping wrinklers as they come out until 200 this run, `FCP.popWrinklers`; the gift for No time like the present; Fading luck: one naturally spawned golden cookie kept from FC's loop (`FCP.fading`, wraps `Game.shimmer.prototype.pop` and `autoCookie`) and clicked in its last second), Elder Pledge (buys Elder Pact, then 10 pledges a run by cycling Pledge → Covenant → Revoke, then the Covenant left on unless `FCP.wrinklersWanted()`), challenge runs (Born Again: Neverclick, Speed baking, Hardcore; wraps `Game.Ascend`, `Game.Reincarnate`, `fcClickCookie`), tracker categories; with the Elder Pledge option, FC's autobuy is kept off the Pledge, Covenant and Revoke (wraps `isUnavailable`) |
 | `src/fcp_bankrules.js` | Bank rules: wraps `autoGSBuy`, `autoGodzamokAction`, `autoEasterAction`, `autoHalloweenAction`, `buyOtherUpgrades` (with `Game.Upgrade.prototype.buy`) and `isRewardCookie`. Loaded before fcp_bankwatch.js so the bank watcher sees the wrapped versions |
 | `src/fcp_dragon.js` | Smart dragon auras: tries each pair of known auras with `Game.CalculateGains()` (with `Game.Win` stubbed so nothing is won from a pair not worn), switches by setting `Game.dragonAura`/`dragonAura2` and sacrificing one top building, as the game's confirm button does, without opening the prompt. Wraps `Game.UpgradeDragon` to close the dragon menu it opens when it was closed before, and FC's `autoDragonAura0Action`/`autoDragonAura1Action` |
-| `src/fcp_ascend.js` | Smart ascension: when to ascend (440 levels the first time, then when prestige doubles), one-time goal holds (`FCP.ascendHolds`: research to One mind or Elder Pact by missing achievement or this run's pledges, `FCP.researchTarget`, `FCP.RESEARCH_GOALS`; `FCP.researchTick` buys the steps FC scores as no gain, 200 wrinkler pops, pledges, a new garden seed, 200 reindeer, Santa; at most 8 h, +2 h for a goal nearly done, `FCP.holdLeft`), the boot guard (`FCP.gameSettled`: minigames loaded and 15 s after start), `FCP.autoAscend(why)` (every ascension FC+ makes goes through it), the heavenly upgrade buyer (`FCP.heavenlyPriority`, wraps `Game.Reincarnate`), permanent upgrade slots (scored by effect × lateness), and the autoCookie wrapper that sets FC's own auto-ascend aside; no time limit: `FCP.liveHolds` drops a goal whose number (count, plant age) hasn't moved for `FCP.HOLD_STALL_HOURS`, kept per run in the `fcpHoldProgress` store |
+| `src/fcp_ascend.js` | Smart ascension: when to ascend (440 levels the first time, then when prestige doubles), one-time goal holds (`FCP.ascendHolds`: research to One mind or Elder Pact by missing achievement or this run's pledges, `FCP.researchTarget`, `FCP.RESEARCH_GOALS`; `FCP.researchTick` buys the steps FC scores as no gain, 200 wrinkler pops, pledges, a new garden seed, 200 reindeer, Santa; `FCP.holdLeft`), the boot guard (`FCP.gameSettled`: minigames loaded and 15 s after start), `FCP.autoAscend(why)` (every ascension FC+ makes goes through it), the heavenly upgrade buyer (`FCP.heavenlyPriority`, wraps `Game.Reincarnate`), permanent upgrade slots (scored by effect × lateness), and the autoCookie wrapper that sets FC's own auto-ascend aside; no time limit: `FCP.liveHolds` drops a goal whose number (count, plant age) hasn't moved for `FCP.HOLD_STALL_HOURS`, kept per run in the `fcpHoldProgress` store |
 | `src/fcp_bankwatch.js` | Why the golden cookie bank is below full. Wraps `Game.Spend`, `Game.Upgrade.prototype.buy`, each building's `buy`, `Game.storeBuyAll`, `Game.UpgradeSanta`, `Game.UpgradeDragon`, `autoCookie` and FC's actions that skip the bank (`autoGSBuy`, `buyOtherUpgrades`, season, dragon, bank office, Godzamok, reward cookies) to note what was bought and by whom. `FCP.addTask` files a task's spending under "FC+ (name)"; keeps a one-minute log of every spend (`FCP.spendLog`, `FCP.spentLately()`) for the infobox's "Spent last minute" line. FC+ names what it buys with `FCP.withSpend("spendItem", ...)` when the game's function doesn't say (stocks, brokers, seeds) |
 | `src/fcp_shadow.js` | UI tricks, shadow achievements, the ascension marathon and the cheats. Check-frame tricks wrap `Game.Logic`: applied only on frames where `Game.T % (5*fps) == 0` and undone after the frame |
 | `src/fcp_lumps.js` | Sugar lumps: minigames first (needs the building owned), then the minigame levels (Farm 9, Cursor 12 for the bank offices, Bank 10), then every building to 10 costliest down, then best CpS per lump once every building is owned |
@@ -69,23 +55,22 @@ the surprises found so far) and [`TODO.md`](TODO.md) (where work stands and what
 | `src/fcp_infobox.js` | The infobox panel: HTML overlay above FC's wheel (wraps upstream `drawCircles`) |
 | `vendor/` | jQuery 3.6.0, jQuery UI 1.12.1, underscore 1.8.3, jCanvas 20.1.1, jqPlot 1.0.9 + plugins (licenses alongside) |
 | `tools/build.mjs` | Builds `Steam/FrozenCookiesPlus/` (info.txt + one `main.js` with everything inlined) and `dist/*.zip` |
-| `tools/benchmark.mjs`, `tools/bench-driver.js` | Benchmark of FC's buying in fast-forward (see Benchmark) |
+| `tools/benchmark.mjs`, `tools/bench-driver.js` | Benchmark of FC's buying in fast-forward (`docs/BENCHMARK.md`) |
 | `tools/get-game.mjs` | Downloads the game the tests run against into `.game/` |
 | `tests/`, `package.json`, `playwright.config.mjs`, `.github/workflows/tests.yml` | The tests |
 | `.github/workflows/release.yml` | Publishes the GitHub Release with the zip |
 | `docs/UPSTREAM_README.md` | erbkaiser's README: what every upstream FC option does |
 | `docs/GAME_NOTES.md` | Game and FC mechanics verified in the code |
+| `docs/BENCHMARK.md` | How the benchmark works, results so far, what it should answer next |
 | `docs/HUB_BRIEF.md` | What to say about FC+ on the hub (legilly.com) |
 | `TODO.md` | Where work stands and the next steps |
 
-`Steam/`, `dist/` and `.game/` are build output and ignored by git.
-
 ## Rules for the code
 
-- **Don't edit the upstream files.** Change their behaviour from `fcp_*` files by wrapping globals
-  (`FCStart`, `fcClickCookie`, `recommendedSettingsAction`, `drawCircles`, `autoCookie`, `safeBuy`, `purchaseEfficiency`, `baseClickingCps`, building `tooltip`, `Game.crateTooltip`, `Game.Ascend`, `Game.Reincarnate`).
+- **Upstream files (`src/fc_*.js`, `cc_upgrade_prerequisites.js`) stay unmodified.** Globals wrapped so far:
+  `FCStart`, `fcClickCookie`, `recommendedSettingsAction`, `drawCircles`, `autoCookie`, `safeBuy`, `purchaseEfficiency`, `baseClickingCps`, building `tooltip`, `Game.crateTooltip`, `Game.Ascend`, `Game.Reincarnate`.
   Wrappers must exist before `registerMod` runs, which the load order in `frozen_cookies.js` guarantees.
-  Updating upstream then stays a plain file copy. A wrapper installed again from a task (it checks
+  A wrapper installed again from a task (it checks
   whether it is already there) goes through `FCP.wrapOnce(obj, name, tag, make)`: it carries over the
   markers of other FC+ wrappers on the same function, so two modules can wrap it in either order.
 - New options go in `FCP.preferenceValues` (fcp_core.js): they show up in the menu, save and load by
@@ -105,13 +90,11 @@ the surprises found so far) and [`TODO.md`](TODO.md) (where work stands and what
   (golden cookie and reindeer timing), the Christmas numbers (`FCP.REINDEER_GOAL`, `FCP.santaMax`,
   `FCP.reindeerWanted`, `FCP.reindeerSeconds` in fcp_season.js), `FCP.appendGroups` (menu lists).
 - What a module is doing goes in `FCP.status["Name"]`; the infobox and the menu tracker show it.
-- The mod never downloads code: everything is inlined by the build. Keep it that way.
 - Per-run data in `localStorage` is keyed by `Game.startDate` (a new run starts fresh): `fcpAscendHold`,
   `fcpStockPaid`, `fcpStockVolume`. Others: `fcpChallengeRun`, `fcpGift`.
-- **Two bots, one game:** FC and FC+ act on the same things. Before adding behaviour, check what FC already
-  does with it (it pops wrinklers, buys pledges, switches seasons, casts spells, buys dragon levels…) and
-  wrap FC's function so they don't fight (examples: `shouldPopWrinklers` leaves the poked wrinkler,
-  FC's aura actions are blocked under smart auras, FC's auto-ascend is set aside under smart ascension).
+- **Two bots, one game:** FC already pops wrinklers, buys pledges, switches seasons, casts spells, buys dragon
+  levels… Examples of wrapping it so they don't fight: `shouldPopWrinklers` leaves the poked wrinkler,
+  FC's aura actions are blocked under smart auras, FC's auto-ascend is set aside under smart ascension.
 - **FC's ratings miss things it doesn't model.** It scores Elder Pact as "no gain" (so never buys it),
   pledges whenever golden cookies beat wrath cookies (no wrinkler income in its model), and ignores
   achievements and completion. FC+ steps in where a goal needs it; leave income decisions to FC unless a
@@ -129,9 +112,8 @@ the surprises found so far) and [`TODO.md`](TODO.md) (where work stands and what
 
 - Version: `version` in `frozen_cookies.js` (shown in the FC menu as `v plus.X.Y.Z` and written to info.txt).
   A test checks it matches the newest `CHANGELOG.md` entry.
-- Push to `main` → "Tests" runs → if it passes, "Release" builds the mod and creates release `vX.Y.Z` with
-  `FrozenCookiesPlus-X.Y.Z.zip` attached, its notes taken from the changelog. A push without a new version
-  creates nothing. Releases can also be started by hand (Actions → Release → Run workflow).
+- Release zip: `FrozenCookiesPlus-X.Y.Z.zip`. Releases can also be started by hand (Actions → Release →
+  Run workflow).
 - The owner installs by unzipping the release into
   `...\steamapps\common\Cookie Clicker\resources\app\mods\local\` (replacing the old folder).
 - `steamGameVersion` (written to info.txt) follows the Steam build of the game; `lastCompatibleVersion` is
@@ -139,8 +121,7 @@ the surprises found so far) and [`TODO.md`](TODO.md) (where work stands and what
 
 ## Testing
 
-How tests run (GitHub, locally, keeping them current) is in the hub's `MAINTAINING.md`, "Tests". Here
-`npm test` first builds the mod and downloads the game (`tools/get-game.mjs`: the official web version
+`npm test` first builds the mod and downloads the game (the official web version
 mirrored at github.com/ozh/cookieclicker, commit `b843fa7` = web 2.052, the same content as Steam 2.053),
 then loads the built bundle into it with Electron-like `module`/`exports` globals, as on Steam.
 
@@ -149,7 +130,7 @@ then loads the built bundle into it with Electron-like `module`/`exports` global
 - `hunter.spec.mjs`: unripe lump, wrinkler poking (and FC leaving the poked one alone), Elder Pact then 10 pledges via the Covenant cycle, the Covenant kept on after the pops (FC doesn't revoke it), the loan before ascending, the Neverclick and Speed baking Born Again runs, and leaving a player's own Born Again run alone.
 - `lumps.spec.mjs`: the lump plan early in a run (buildings not bought yet) and the target order.
 - `dragon.spec.mjs`: dragon training timing, the best known aura, the second slot at the top level, no switching back and forth, off leaves auras alone.
-- `ascend.spec.mjs`: the heavenly upgrade list and buyer, the first and doubling ascensions, manual ascensions left alone, FC's doubling mode without a chips amount, goal holds (8 h, +2 h for a goal nearly done, research only with Persistent memory, a new garden seed), the boot guard, permanent upgrade slots.
+- `ascend.spec.mjs`: the heavenly upgrade list and buyer, the first and doubling ascensions, manual ascensions left alone, FC's doubling mode without a chips amount, goal holds (held while they advance, dropped after 2 h without progress, research only with Persistent memory, a new garden seed), the boot guard, permanent upgrade slots.
 - `upgrades.spec.mjs`: every missing upgrade gets a source and the totals match the game's stats; the menu list and the infobox line.
 - `bankrules.spec.mjs`: the Golden switch and Godzamok worth checks, extra upgrades waiting for the bank, reward cookies.
 - `bankwatch.spec.mjs`: each reason the bank is below full.
@@ -161,8 +142,6 @@ then loads the built bundle into it with Electron-like `module`/`exports` global
 - `infobox.spec.mjs`: the panel's wording, that clicks pass through it, and that it hides when turned off.
 - `version.spec.mjs`: version, changelog and info.txt agree.
 
-The tests can't run the Steam app itself; after a release, check once in the game.
-
 Run locally: `rm -rf Steam dist; CI=1 CHROME_PATH=/usr/bin/google-chrome npm test -- --workers=2` (about 4 minutes,
 100 tests at 1.14.0). One file: `npx playwright test tests/ascend.spec.mjs`. `tests/game.mjs` has the helpers
 (`loadGame`, `richGame`, `setOptions`, `won`, `noErrors`); `loadGame` skips the boot settling delay, and counts
@@ -171,47 +150,9 @@ wait on FC's intervals can be slow when the whole suite runs at once: give them 
 For a one-off check of the game's data, a throwaway `tests/zz_*.spec.mjs` that logs with `console.log` works well
 (delete it afterwards).
 
-## Benchmark (changing how FC chooses purchases)
+## Benchmark
 
-Any change to how purchases are chosen is measured before it ships: `npm run bench` (or
-`node tools/benchmark.mjs --variants=base,cm --seeds=3 --scenarios=fresh,ascended --hours=1`).
-
-- It fast-forwards the real game in a headless browser: the game loop and timers are stopped, the
-  clock and randomness are replaced, then `Game.Logic()` and FC's `autoCookie()` run frame by frame at
-  5 fps, with no clicking. It reports cookies baked at checkpoints and the gain of each variant vs the first.
-- Runs are reproducible: same seed, same result. Golden cookies, reindeer and the grandmapocalypse draw
-  from their own random streams, so every variant meets the same golden cookies.
-- Variants live in `tools/bench-driver.js` (`variants`). Scenarios: `fresh` (new save, 4 h) and
-  `ascended` (10,000 prestige levels and the heavenly upgrades up to 1e6 chips, 1–2 h).
-- Speed: about 100 s per 4 game-hours on a fresh save; the first minutes after an ascension are slow
-  (FC recalculates after every one of hundreds of purchases, ~190 ms each).
-- The `ascended` scenario is chaotic: changing one purchase can send a run on a different path (±50%),
-  so use 8+ seeds there and look at medians. The `fresh` scenario is stable with 3 seeds.
-
-Results so far (2026-11-22):
-
-| Variant | fresh 30 min / 1 h / 2 h / 4 h | ascended 30 min (8 seeds) | Shipped |
-|---|---|---|---|
-| `cm`: Cookie Monster's payback period | +52% / +16% / +5% / +1.2% | −9% (noise) | Before the first ascension only (`fcp_scoring.js`) |
-| `recalc`: FC's formula, recalculated every 5 s | 0% everywhere | 0% | No (no effect) |
-| `achiev`: count achievements a purchase earns | 0 / 0 / −0.7% / −1.4% | noise | No |
-| `bundle`: achiev + "buy to the next building achievement" | 0 / 0 / −0.5% / −0.5% | not run | No |
-
-First ascension timing (1.7.0): `node tools/benchmark.mjs --variants=shipped --seeds=1 --scenarios=fresh --hours=24 --every=3600 --clicks=40`
-(about 20 minutes). Prestige levels on a new save: 27 at 12 h, 192 at 20 h, 422 at 24 h; levels per hour were
-still rising (9.6/h at 20 h, 17.6/h at 24 h), so ascending earlier earns fewer levels per hour of play.
-Hence `FCP.FIRST_ASCEND_LEVELS = 440`.
-
-Late-game scenario (work in progress, 1.10.0): `--scenarios=lategame --variants=recommended,doublecast,consistency --clicks=40`
-starts mid-run with 10 million prestige, the minigames (Wizard towers at level 10), a trained dragon, and runs FC's timed
-actions (spells, Pantheon, Godzamok, Golden switch, FC+ tasks) in virtual time. One game hour takes about 25 s. Not usable
-for results yet: golden cookies come far too rarely (their timers are set in frames before the benchmark lowers the frame
-rate), and some runs hung for over 10 minutes for a reason not found yet. `--walllimit=N` stops a run after N real seconds.
-
-Open benchmark questions (also in TODO.md): Christmas vs Business Day as the resting season (1.12.2 chose
-Christmas from the numbers in GAME_NOTES.md, not measured); wrinklers (FC pledging as now vs never pledging,
-with FC's popping or popping only at ascension); combos (Sugar frenzy timing, aura swaps for Force the Hand of
-Fate). The benchmark must be repaired first.
+Any change to how FC chooses purchases is measured before it ships: see [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
 ## Updating
 

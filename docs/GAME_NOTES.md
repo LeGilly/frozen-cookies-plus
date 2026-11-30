@@ -32,8 +32,8 @@ the function names.
 
 - Persistent memory is a **heavenly** upgrade (500 chips, parent Legacy): research ×10 faster
   (`Game.baseResearchTime` = 30 minutes per step without it).
-- Star season upgrades (Starspawn, Starsnow, Starterror, Starlove, Startrade) cost 111,111 chips each.
-  Startrade: golden cookies +5% more often during Business Day. The others: +2% during their season.
+- Star season upgrades (Starspawn, Starsnow, Starterror, Starlove, Startrade, under Season switcher) cost
+  111,111 chips each; their effects are under Golden cookies and seasons.
 - Permanent upgrade slots: buying one calls `Game.AssignPermanentSlot`, which opens a prompt. Eligible:
   bought, unlocked, not `noPerm`, pool '' or 'cookie'.
 - FC never buys heavenly upgrades (FC+ does, in `fcp_ascend.js`).
@@ -45,8 +45,9 @@ the function names.
 - With Reaper of Fields, Dragon Harvest is added to the outcome list about 19% of the time (about 6% per
   golden cookie).
 - Reindeer: pay 1 minute of `cookiesPs` (×0.75 during Frenzy, ×2 with Ho ho ho-flavored frosting); one every
-  3–6 minutes, halved by Reindeer baking grounds. That is about +25% income, up to about +100%, which is why
-  Christmas is the resting season (1.12.2) rather than Business Day (only Startrade's +5% golden cookies).
+  3–6 minutes, halved by Reindeer baking grounds. That is about +25% income, up to about +100%, while
+  production is most of the income; it shrinks as golden cookies take over late in the game (why Smart
+  season, 1.12.7, compares reindeer with the Star upgrades instead of always resting in Christmas).
 - Elder Pact turns golden cookies into wrath cookies. Elder Pledge (pool 'toggle') calms the elders for
   30 minutes (60 with Sacrificial rolling pins) and **pops every wrinkler**; Elder Covenant too.
 - **Pledge cheese:** buying the Covenant sets `pledgeT = 0` and locks the Pledge; revoking the Covenant lets
@@ -62,17 +63,10 @@ the function names.
   only add slots. `Game.wrinklersPopped` is reset at every ascension (`Game.Reset`, not only hard), so
   Wrinklesquisher (50) and Moistburster (200) must happen within one run.
 - Seasons and golden cookies (`Game.shimmerTypes.golden.getTimeMod`): spawn time x0.95 in Business Day with
-  Startrade, x0.98 in Easter/Halloween/Valentine's with Starspawn/Starterror/Starlove (heavenly, 111,111 chips
-  each, under Season switcher). Christmas has none; Starsnow makes reindeer 5% sooner. FC's spawn model
-  (`getProbabilityModifiers`) leaves all of these out, so `gcPs` is the same in every season. A reindeer pays
-  a minute of production (x2 Ho ho ho-flavored frosting), so it shrinks as golden cookies take over the income.
+  Startrade, x0.98 in Easter/Halloween/Valentine's with Starspawn/Starterror/Starlove. Christmas has none;
+  Starsnow makes reindeer 5% sooner. FC's spawn model (`getProbabilityModifiers`) leaves all of these out, so
+  `gcPs` is the same in every season.
   Season switch price: 1e9 + 60 s of unbuffed CpS x 1.5^(switches this run).
-- Garden (minigameGarden.js): a plant's seed unlocks only when it is harvested mature (or, on pebbles, 35% of
-  the time when it dies of old age), and the plot is cleared at every ascension (`M.reset`). Growth per tick:
-  `ageTick + ageTickR × random`, ticks every 3 min on fertilizer, 5 on dirt and woodchips, 15 on clay. Time to
-  mature (fertilizer / woodchips): Juicy queenbeet 53h / 88h, Drowsyfern 15h / 25h, Everdaisy 12.5h / 21h,
-  Duketater 10.6h / 17.6h, Elderwort 8.2h / 13.6h, Tidygrass 4h / 6.7h, Cronerice 3.7h / 6.1h, Queenbeet 3.3h /
-  5.6h, every other plant under 2.1h / 3.5h.
 - FC's season visits: it never leaves a season before `haveAll(season)` (all its drops this run), then goes to
   any season with drops missing, else the resting one. Its Cookie storm switch to Easter (`autoEasterAction`)
   ignores that order, so FC+ switches back after the storm (fcp_season.js).
@@ -92,7 +86,12 @@ the function names.
   costs `cookiesPsRawHighest × 1200` (20 minutes); max brokers = ceil(highest grandmas / 10 + grandma
   level). `it.prev` = the price before fees at the last purchase.
 - Sugar lumps: the code lets you level a building you don't own; the game's UI doesn't, and FC+ follows the UI.
-- Garden: plant growth per tick = `ageTick + random × ageTickR`; tick length `G.stepT`.
+- Garden (minigameGarden.js): a plant's seed unlocks only when it is harvested mature (or, on pebbles, 35% of
+  the time when it dies of old age), and the plot is cleared at every ascension (`M.reset`). Growth per tick:
+  `ageTick + ageTickR × random`; tick length `G.stepT`: 3 min on fertilizer, 5 on dirt and woodchips, 15 on
+  clay. Time to mature (fertilizer / woodchips): Juicy queenbeet 53h / 88h, Drowsyfern 15h / 25h, Everdaisy
+  12.5h / 21h, Duketater 10.6h / 17.6h, Elderwort 8.2h / 13.6h, Tidygrass 4h / 6.7h, Cronerice 3.7h / 6.1h,
+  Queenbeet 3.3h / 5.6h, every other plant under 2.1h / 3.5h.
 
 ## FC behaviour (upstream)
 

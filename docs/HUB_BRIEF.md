@@ -23,8 +23,8 @@ current version before quoting it.
   and what it waits for, the next golden cookie, the dragon, sugar lumps, garden, stock market.
 - **Store insight**: colour-coded badges with each building's share of income and the gain of the next one.
 - **Smart ascension**: first ascension at 440 prestige levels, then whenever prestige doubles; buys the
-  heavenly upgrades itself and fills the permanent upgrade slots; waits (up to 8–10 hours) for one-time goals
-  that only count within a run.
+  heavenly upgrades itself and fills the permanent upgrade slots; waits for one-time goals that only count
+  within a run, as long as they keep advancing.
 - **Achievement and completion hunting**: shadow achievements, challenge runs (Born Again), the Elder Pledges,
   wrinkler poking, an upgrade tracker for a 100% run (716 upgrades, where each missing one comes from).
 - **Minigame bots**: garden breeding until every seed is unlocked, stock trading with brokers, sugar lump
